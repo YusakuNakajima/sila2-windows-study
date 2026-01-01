@@ -4,7 +4,8 @@ from __future__ import annotations
 import math
 import random
 import time
-from typing import TYPE_CHECKING, Iterable
+import threading # スレッドを使うために追加
+from typing import TYPE_CHECKING
 
 from sila2.server import MetadataDict
 
@@ -17,37 +18,34 @@ if TYPE_CHECKING:
 class SimpleSensorImpl(SimpleSensorBase):
     def __init__(self, parent_server: Server) -> None:
         super().__init__(parent_server=parent_server)
-        print("--- SimpleSensorImpl Loaded ---", flush=True)
+        print("--- SimpleSensorImpl Loaded (Queue Mode) ---", flush=True)
+        
+        # バックグラウンドでセンサー値を更新し続けるスレッドを開始
+        self.stop_thread = False
+        self.worker_thread = threading.Thread(target=self._sensor_loop, daemon=True)
+        self.worker_thread.start()
+
+    def _sensor_loop(self):
+        """
+        10Hzで値を生成し、SiLAのQueueへ流し込むループ
+        """
+        print("--- Background loop started ---", flush=True)
+        while not self.stop_thread:
+            t = time.time()
+            val = 20.0 + 5.0 * math.sin(t) + random.uniform(-0.1, 0.1)
+            
+            # 重要：Baseクラスが持っているこのメソッドを呼ぶことで
+            # アプリ（クライアント）に値がプッシュされます
+            self.update_CurrentValue(float(val))
+            
+            # サーバーのログにも表示
+            # print(f"Pushing: {val:.2f}", flush=True)
+            
+            time.sleep(0.1)
 
     def Calibrate(self, *, metadata: MetadataDict) -> Calibrate_Responses:
-        """
-        コマンド: 成功確認済み
-        """
-        print("Calibrate command received.", flush=True)
+        print("Command: Calibrate called", flush=True)
         return Calibrate_Responses(Status="Calibration Successful")
 
-    # 候補1: get_CurrentValue (最も一般的)
-    def get_CurrentValue(self, *, metadata: MetadataDict) -> Iterable[float]:
-        print("--- DEBUG: get_CurrentValue called ---", flush=True)
-        return self._produce_data()
-
-    # 候補2: subscribe_CurrentValue (Observableプロパティで使われる場合がある)
-    def subscribe_CurrentValue(self, *, metadata: MetadataDict) -> Iterable[float]:
-        print("--- DEBUG: subscribe_CurrentValue called ---", flush=True)
-        return self._produce_data()
-
-    # 候補3: CurrentValue (プロパティ名そのまま)
-    def CurrentValue(self, *, metadata: MetadataDict) -> Iterable[float]:
-        print("--- DEBUG: CurrentValue called ---", flush=True)
-        return self._produce_data()
-
-    def _produce_data(self) -> Iterable[float]:
-        """実際にデータを生成して送る共通関数"""
-        print("--- Data streaming started! ---", flush=True)
-        while True:
-            t = time.time()
-            # AEセンサーを模したアナログ波形
-            val = 20.0 + 5.0 * math.sin(t) + random.uniform(-0.1, 0.1)
-            print(f"Sending value to Client: {val:.2f}", flush=True)
-            yield val
-            time.sleep(0.1) # 10Hz更新
+    # 注意：このバージョンの場合は get_CurrentValue などを定義する必要はありません。
+    # Baseクラス側が Queue を介して自動で通信をハンドルします。

@@ -1,0 +1,28 @@
+<Feature xmlns="http://www.sila-standard.org" Category="examples" FeatureVersion="1.0" Originator="org.silastandard" SiLA2Version="1.0">
+  <Identifier>SimpleSensor</Identifier>
+  <DisplayName>Simple Sensor</DisplayName>
+  <Description>&#32244;&#32722;&#29992;&#12398;&#12475;&#12531;&#12469;&#12540;&#35501;&#12415;&#21462;&#12426;&#27231;&#33021;</Description>
+  <Command>
+    <Identifier>Calibrate</Identifier>
+    <DisplayName>Calibrate</DisplayName>
+    <Description>&#12475;&#12531;&#12469;&#12540;&#12434;&#12476;&#12525;&#28857;&#35519;&#25972;&#12375;&#12414;&#12377;</Description>
+    <Observable>No</Observable>
+    <Response>
+      <Identifier>Status</Identifier>
+      <DisplayName>Status</DisplayName>
+      <Description>The calibration status.</Description>
+      <DataType>
+        <Basic>String</Basic>
+      </DataType>
+    </Response>
+  </Command>
+  <Property>
+    <Identifier>CurrentValue</Identifier>
+    <DisplayName>Current Value</DisplayName>
+    <Description>&#26368;&#26032;&#12398;&#12475;&#12531;&#12469;&#12540;&#35501;&#12415;&#21462;&#12426;&#20516;</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <Basic>Real</Basic>
+    </DataType>
+  </Property>
+</Feature>

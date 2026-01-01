@@ -1,0 +1,10 @@
+[project]
+name = "sila2-windows-study"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "cryptography>=46.0.3",
+    "sila2[codegen]>=0.14.0",
+]

@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+import "SiLAFramework.proto";
+
+package sila2.org.silastandard.examples.simplesensor.v1;
+
+/* 練習用のセンサー読み取り機能 */
+service SimpleSensor {
+  /* センサーをゼロ点調整します */
+  rpc Calibrate (sila2.org.silastandard.examples.simplesensor.v1.Calibrate_Parameters) returns (sila2.org.silastandard.examples.simplesensor.v1.Calibrate_Responses) {}
+  /* 最新のセンサー読み取り値 */
+  rpc Subscribe_CurrentValue (sila2.org.silastandard.examples.simplesensor.v1.Subscribe_CurrentValue_Parameters) returns (stream sila2.org.silastandard.examples.simplesensor.v1.Subscribe_CurrentValue_Responses) {}
+}
+
+/* Parameters for Calibrate */
+message Calibrate_Parameters {
+}
+
+/* Responses of Calibrate */
+message Calibrate_Responses {
+  sila2.org.silastandard.String Status = 1;  /* The calibration status. */
+}
+
+/* Parameters for CurrentValue */
+message Subscribe_CurrentValue_Parameters {
+}
+
+/* Responses of CurrentValue */
+message Subscribe_CurrentValue_Responses {
+  sila2.org.silastandard.Real CurrentValue = 1;  /* 最新のセンサー読み取り値 */
+}
